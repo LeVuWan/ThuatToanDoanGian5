@@ -3,83 +3,40 @@ package com.vtd;
 import java.util.Scanner;
 
 public class Bai3 {
-	private static char[][] board = new char[30][30];
-
-	private static char currentPlayer = 'X';
+	static int kichThuocBanCo = 30;
+	static char[][] banCo = new char[kichThuocBanCo + 1][kichThuocBanCo + 1];
+	static Scanner sc = new Scanner(System.in);
 
 	public static void main(String[] args) {
-		khoiTaoBanCo(board);
-		hienThiBanCo(board);
+		System.out.println("Chào mừng đến với cờ caro");
 
-		while (true) {
-			// chon nguoi choi
+		boolean daCoNguoiChienThang = false;
 
-			nguoiChoiHienTai();
-
-			// hien thi lai ban co
-			hienThiBanCo(board);
-
-			// kiem tra win
-
-			if (checkWin()) {
-				System.out.println("Nguoi choi " + currentPlayer + " Win");
+		while (!daCoNguoiChienThang) {
+			moiNguoiDanh('X');
+			if (nguoiDaThang('X')) {
+				daCoNguoiChienThang = true;
 				break;
 			}
-
-			// kiem tra hoa
-
-			if (checkBoardFull()) {
-				System.out.println("Hòa!");
-
+			moiNguoiDanh('O');
+			if (nguoiDaThang('O')) {
+				daCoNguoiChienThang = true;
 				break;
 			}
-
-			// doi nguoi choi
-			swichPlayer();
-
 		}
 	}
 
-	private static void swichPlayer() {
-		currentPlayer = currentPlayer == 'X' ? 'O' : 'X';
+	private static boolean nguoiDaThang(char nguoiChoi) {
+		return nguoiDaThangHangNgang(nguoiChoi) || nguoiDaThangHangDoc(nguoiChoi)
+				|| nguoiDaThangDuongCheoChinh(nguoiChoi) || nguoiDaThangDuongCheoPhu(nguoiChoi);
 	}
 
-	private static boolean checkWin() {
-
-		for (int col = 0; col < board.length; col++) {
-			for (int row = 0; row < board[col].length - 5; row++) {
-				if (checkLine(board[col][row], board[col][row + 1], board[col][row + 2], board[col][row + 3],
-						board[col][row + 4])) {
-
-					return true;
-
-				}
-			}
-		}
-
-		for (int col = 0; col < board[0].length; col++) {
-			for (int row = 0; row <= board.length - 5; row++) {
-				if (checkLine(board[row][col], board[row + 1][col], board[row + 2][col], board[row + 3][col],
-						board[row + 4][col])) {
-					return true;
-
-				}
-			}
-		}
-
-		for (int row = 0; row <= board.length - 5; row++) {
-			for (int col = 0; col <= board[0].length - 5; col++) {
-				if (checkLine(board[row][col], board[row + 1][col + 1], board[row + 2][col + 2],
-						board[row + 3][col + 3], board[row + 4][col + 4])) {
-					return true;
-				}
-			}
-		}
-
-		for (int row = 0; row <= board.length - 5; row++) {
-			for (int col = 4; col < board[0].length; col++) {
-				if (checkLine(board[row][col], board[row + 1][col - 1], board[row + 2][col - 2],
-						board[row + 3][col - 3], board[row + 4][col - 4])) {
+	private static boolean nguoiDaThangHangNgang(char nguoiChoi) {
+		for (int row = 1; row <= kichThuocBanCo; row++) {
+			for (int col = 1; col <= kichThuocBanCo - 4; col++) {
+				if (banCo[row][col] == nguoiChoi && banCo[row][col + 1] == nguoiChoi && banCo[row][col + 2] == nguoiChoi
+						&& banCo[row][col + 3] == nguoiChoi && banCo[row][col + 4] == nguoiChoi) {
+					System.out.println(nguoiChoi + " đã chiến thắng!");
 					return true;
 				}
 			}
@@ -87,81 +44,74 @@ public class Bai3 {
 		return false;
 	}
 
-	private static boolean checkLine(char c, char d, char e, char f, char g) {
-		return c != ' ' && c == d && d == e && e == f && f == g;
-	}
-
-	private static void nguoiChoiHienTai() {
-		Scanner scanner = new Scanner(System.in);
-		int row, col;
-
-		while (true) {
-			System.out.print("Nguoi choi chon hang: ");
-			row = scanner.nextInt() - 1;
-
-			System.out.print("Nguoi choi chon cot: ");
-			col = scanner.nextInt() - 1;
-
-			if (isValidMove(row, col)) {
-				board[row][col] = currentPlayer;
-				break;
-			} else {
-				System.out.println("Cot va hang khong hop le");
-			}
-		}
-	}
-
-	private static boolean isValidMove(int row, int col) {
-		return row >= 0 && row < 30 && col >= 0 && col < 30 && board[row][col] == ' ';
-	}
-
-	private static void khoiTaoBanCo(char[][] board) {
-		for (int i = 0; i < board.length; i++) {
-
-			for (int j = 0; j < board[i].length; j++) {
-
-				board[i][j] = ' ';
-			}
-		}
-	}
-
-	private static void hienThiBanCo(char[][] board) {
-
-		System.out.print("    ");
-		for (int j = 0; j < board[0].length; j++) {
-			System.out.printf("%2d ", j);
-		}
-		System.out.println();
-
-		for (int i = 0; i < board.length; i++) {
-			System.out.printf("%2d  ", i);
-			for (int j = 0; j < board[i].length; j++) {
-				if (board[i][j] == ' ') {
-					System.out.print(".  ");
-				} else {
-					System.out.print(board[i][j] + "  ");
+	private static boolean nguoiDaThangHangDoc(char nguoiChoi) {
+		for (int row = 1; row <= kichThuocBanCo - 4; row++) {
+			for (int col = 1; col <= kichThuocBanCo; col++) {
+				if (banCo[row][col] == nguoiChoi && banCo[row + 1][col] == nguoiChoi && banCo[row + 2][col] == nguoiChoi
+						&& banCo[row + 3][col] == nguoiChoi && banCo[row + 4][col] == nguoiChoi) {
+					System.out.println(nguoiChoi + " đã chiến thắng!");
+					return true;
 				}
+			}
+		}
+		return false;
+	}
+
+	private static boolean nguoiDaThangDuongCheoChinh(char nguoiChoi) {
+		for (int row = 1; row <= kichThuocBanCo - 4; row++) {
+			for (int col = 1; col <= kichThuocBanCo - 4; col++) {
+				if (banCo[row][col] == nguoiChoi && banCo[row + 1][col + 1] == nguoiChoi
+						&& banCo[row + 2][col + 2] == nguoiChoi && banCo[row + 3][col + 3] == nguoiChoi
+						&& banCo[row + 4][col + 4] == nguoiChoi) {
+					System.out.println(nguoiChoi + " đã chiến thắng!");
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static boolean nguoiDaThangDuongCheoPhu(char nguoiChoi) {
+		for (int row = 1; row <= kichThuocBanCo - 4; row++) {
+			for (int col = 5; col <= kichThuocBanCo; col++) { 
+				if (banCo[row][col] == nguoiChoi && banCo[row + 1][col - 1] == nguoiChoi
+						&& banCo[row + 2][col - 2] == nguoiChoi && banCo[row + 3][col - 3] == nguoiChoi
+						&& banCo[row + 4][col - 4] == nguoiChoi) {
+					System.out.println(nguoiChoi + " đã chiến thắng!");
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static void moiNguoiDanh(char nguoiChoi) {
+		boolean done = false;
+		do {
+			System.out.println("Mời nhập tọa độ hàng cho " + nguoiChoi + ":");
+			int row = sc.nextInt();
+			System.out.println("Mời nhập tọa độ cột cho " + nguoiChoi + ":");
+			int col = sc.nextInt();
+
+			if (row < 1 || row > kichThuocBanCo || col < 1 || col > kichThuocBanCo) {
+				continue;
+			}
+			if (banCo[row][col] == 'X' || banCo[row][col] == 'O') {
+				continue;
+			}
+
+			banCo[row][col] = nguoiChoi;
+			done = true;
+			inBanCo();
+		} while (!done);
+	}
+
+	private static void inBanCo() {
+		for (int row = 1; row <= kichThuocBanCo; row++) {
+			for (int col = 1; col <= kichThuocBanCo; col++) {
+				System.out.print(((banCo[row][col] != 'X' && banCo[row][col] != 'O') ? "-" : banCo[row][col]) + "|");
 			}
 			System.out.println();
 		}
 	}
-
-	private static boolean checkBoardFull() {
-		for (int i = 0; i < 30; i++) {
-
-			for (int j = 0; j < 30; j++) {
-
-				if (board[i][j] == ' ') {
-
-					return false;
-
-				}
-
-			}
-
-		}
-
-		return true;
-
-	};
 }
